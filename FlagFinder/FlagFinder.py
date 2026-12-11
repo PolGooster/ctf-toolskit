@@ -23,15 +23,6 @@ def check_flag(data: str, method: str, results_by_method: dict, suspects: list, 
 
     return False
 
-
-'''
-Аннотация к decode_input()
-Действуем по порядку:
-base64 -> ascii -> xor -> hex
-
-'''
-
-
 def decode_input(line: str, args, suspects: list, results_by_method: dict, cautions: list):
     # 0. Check line(if already had the flag)
     check_flag(line, "RAW", results_by_method, suspects, args.key, is_decoded=False)
@@ -110,27 +101,33 @@ def main(args) -> bool:
 
     print(f"[WARNING]: Using flag is {args.key}")
 
+    suspects = [] # All suspects with <ctf> flag
+    results_by_method = { #All check-up logs
+        "Base64_decode": [],
+        "Base64_encode": [],
+        "ASCII_decode": [],
+        "ASCII_encode": [],
+        "Hex_decode": [],
+        "Hex_encode": [],
+        "XOR_decode": [],
+    }
+    for line in lines:
+        decode_input(line, args, suspects, results_by_method, cautions)
+
     if not(args.nF):
-        with open("output.txt", "w", encoding="utf-8") as writeup:
+        n = 0
+        name_of_file = f"output.txt"
+        filepath = os.path.join(os.getcwd(), f"{name_of_file}")
+        while os.path.isfile(filepath):
+            n += 1
+            name_of_file = f"output({n}).txt"
+            filepath = os.path.join(os.getcwd(), f"{name_of_file}")
+
+        with open(name_of_file, "w", encoding="utf-8") as writeup:
             writeup.write("Options:\n")
             writeup.write(f"Time: {time.time()}\n")
             writeup.write(f"Flag: {args.key}\n")
             writeup.write(f"Methods: {args.methods}\n\n")
-
-
-            suspects = [] # All suspects with <ctf> flag
-            results_by_method = { #All check-up logs
-                "Base64_decode": [],
-                "Base64_encode": [],
-                "ASCII_decode": [],
-                "ASCII_encode": [],
-                "Hex_decode": [],
-                "Hex_encode": [],
-                "XOR_decode": [],
-            }
-
-            for line in lines:
-                decode_input(line, args, suspects, results_by_method, cautions)
 
             if len(cautions) > 0:
                 writeup.write(f"ALL CAUTIONS:\n")
@@ -138,33 +135,20 @@ def main(args) -> bool:
                     writeup.write(f"{(i + 1):<2}: {line}\n")
             else:
                 writeup.write("No any cautions.\n")
-
+            writeup.write("\n")
             writeup.write(f'All founded suspects:\n')
             for i, line in enumerate(suspects):
                 writeup.write(f"{(i + 1):<2}: {line}\n")
-
             writeup.write("\n\n")
             for method in results_by_method:
                 writeup.write(f"Logs of method {method}:\n|\n")
                 for i, line in enumerate(results_by_method[method]):
                     writeup.write(f"|-{(i + 1):<3}: {line}\n")
                 writeup.write(f"\\{"-" * 20}\n")
-        print("File \"output.txt\" sucessfully saved")
+        print(f"File \"{name_of_file}\" sucessfully saved")
         return 0
     else:
-        suspects = [] # All suspects with <ctf> flag
-        results_by_method = { #All check-up logs
-            "Base64_decode": [],
-            "Base64_encode": [],
-            "ASCII_decode": [],
-            "ASCII_encode": [],
-            "Hex_decode": [],
-            "Hex_encode": [],
-            "XOR_decode": [],
-        }
-        for line in lines:
-            decode_input(line, args, suspects, results_by_method, cautions)
-            return 0
+        return 0
 
 # Settings for flags and args
 
